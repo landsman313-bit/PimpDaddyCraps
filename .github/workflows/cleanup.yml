@@ -1,0 +1,18 @@
+name: Remove old source files
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/cleanup.yml]
+permissions:
+  contents: write
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          git rm --ignore-unmatch .gitignore app.js big.mjs build.sh bust.webp edge.test.mjs engine.js fl.cjs full.cjs last.cjs layout.js new.cjs package.json page.html party.cjs rc.cjs reset.cjs sess.cjs sh.cjs shots.cjs side.test.mjs sim.js sim.test.mjs sticker.webp strategies.js table3d.js why.cjs worker.js xlsx.js
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Remove old source files"
+          git push
