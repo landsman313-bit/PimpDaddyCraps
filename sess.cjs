@@ -1,0 +1,21 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});const E=[];const T=(n,ok,x)=>console.log(ok?'pass':'FAIL',n,ok?'':JSON.stringify(x));
+const mk=async o=>{const p=await b.newPage(o);p.on('pageerror',e=>E.push(e.stack.slice(0,300)));await p.route(/^https?:/,r=>r.abort());await p.goto('file://'+process.cwd()+'/Pimp%20Daddy%20Craps.html');await p.waitForTimeout(2000);return p};
+let p=await mk({viewport:{width:1366,height:860}});T('start screen opens',await p.locator('#bY').isVisible());await p.screenshot({path:'s0.png'});
+await p.fill('#bB','3');await p.click('#bY');T('too small refused',/at least one unit/.test(await p.textContent('#bE')));await p.fill('#bB','2500');await p.selectOption('#bS','25');T('unit note',/\$25, or \$30.*100 units/.test(await p.textContent('#bN')),await p.textContent('#bN'));await p.press('#bB','Enter');
+T('bankroll set',await p.textContent('#bank')==='$2,500'&&await p.evaluate(()=>__craps.cfg.min)===25);
+await p.click('#ns');await p.selectOption('#bS','other');await p.fill('#bO','40');await p.fill('#bB','8000');await p.click('#bY');T('other stakes',await p.evaluate(()=>__craps.g.bank===8000&&__craps.g.rules.min===40));
+await p.reload();await p.waitForTimeout(1500);T('remembers last bankroll',await p.inputValue('#bB')==='8000');await p.click('#bX');T('cancel still plays',await p.textContent('#bank')==='$8,000');
+await p.click('#ns');await p.selectOption('#bS','5');await p.fill('#bB','1000');await p.click('#bY');
+await p.check('#sideC');const names=await p.$$eval('[data-i]',l=>l.filter(x=>x.closest('#sideG')).map(x=>x.dataset.i));T('9 info buttons',names.length===9,names);
+await p.click('[data-tab=help]');const help=await p.textContent('#help');await p.click('[data-tab=play]');
+for(const k of names){await p.click(`#sideG [data-i=${k}]`);const t=await p.textContent('#dlg');const ed=(t.match(/House edge: ([\d.]+%)/)||[])[1];T('info '+k,/How it wins/.test(t)&&help.includes(ed),ed);if(k==='sbFire')await p.screenshot({path:'s1.png'});await p.click('#iX')}T('info does not bet',await p.evaluate(()=>!Object.keys(__craps.g.bets).length));
+T('tracker hidden first',!await p.locator('#trk').isVisible());
+for(const k of['sbSmall','sbTall','sbAll'])await p.click(`[data-side=${k}]`);T('tracker shows',await p.locator('#trk').isVisible()&&await p.locator('#trk i').count()===10);
+const S=(a,b)=>p.evaluate(([a,b])=>{const c=__craps;c.cfg.party=false;c.settle(a,b,c.g.equity())},[a,b]),H=()=>p.$$eval('#trk i.hit',l=>l.map(x=>+x.textContent));
+for(const d of[[1,1],[4,4],[5,6],[2,2]])await S(...d);T('hits',(await H()).join()==='2,4,8,11',await H());T('counts',/Small \$5.*2 of 5.*Tall \$5.*2 of 5.*4 of 10/.test(await p.textContent('#trk')),await p.textContent('#trk'));await p.waitForTimeout(500);await p.screenshot({path:'s2.png'});
+await p.click('#roll');await p.waitForFunction(()=>!document.querySelector('#roll').disabled,null,{timeout:60000});
+await p.evaluate(()=>{const g=__craps.g;g.bets={sbTall:5};g.point=0;g.newShooter();__craps.paint()});T('only Tall numbers',await p.locator('#trk i').count()===5);await S(3,4);T('clears on 7',!await p.locator('#trk').isVisible());
+await p.evaluate(()=>{const g=__craps.g;g.bets={sbAll:5};g.newShooter();__craps.paint()});await S(6,6);await S(6,3);T('All alone shows ten',await p.locator('#trk i').count()===10&&(await H()).join()==='9,12');
+await p.click('[data-tab=sim]');await p.check('#zX');T('sim info',await p.locator('#sim [data-i]').count()===8);await p.click('#sim [data-i=sbHot]');T('sim info opens',/Hot Hand/.test(await p.textContent('#dlg')));await p.click('#iX');await p.screenshot({path:'s5.png'});
+p=await mk({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2});await p.screenshot({path:'s3.png'});await p.click('#bY');await p.check('#sideC');for(const k of['sbSmall','sbTall','sbAll'])await p.click(`[data-side=${k}]`);await S(4,4);await p.evaluate(()=>scrollTo(0,0));await p.waitForTimeout(700);T('phone width',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await p.screenshot({path:'s4.png'});
+T('errors',!E.length,E);await b.close()})().catch(e=>{console.log(e);process.exit(1)})

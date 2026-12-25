@@ -1,0 +1,7 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:1366,height:860}});const E=[];p.on('pageerror',e=>E.push(e.stack));p.on('console',m=>m.type()!=='log'&&!/GL Driver|Failed to load/.test(m.text())&&E.push(m.text()));await p.route(/^https?:/,r=>r.abort());
+await p.goto('file://'+process.cwd()+'/Craps%20Table%20and%20Simulator.html');await p.waitForTimeout(2500);await p.screenshot({path:'a1.png'});
+const at=async k=>{const [x,y]=await p.evaluate(k=>{const z=__craps.table.zones().find(z=>z.key===k);return __craps.table.screen(z.x+z.w*.2,z.y+z.h*.5)},k);await p.mouse.click(x,y);await p.waitForTimeout(250)};
+for(const k of['pass','field','hard8','dp'])await at(k);console.log(await p.evaluate(()=>JSON.stringify(__craps.g.bets)));
+await p.evaluate(()=>__craps.settle(2,4,__craps.g.equity()));for(const k of['place8','place5','place9','buy4','lay10','come','po'])await at(k);console.log(await p.evaluate(()=>JSON.stringify(__craps.g.bets)));await p.waitForTimeout(2800);await p.screenshot({path:'a2.png'});
+await p.click('#roll');await p.waitForTimeout(1500);await p.screenshot({path:'a3.png'});await p.waitForFunction(()=>!__craps.table.busy(),null,{timeout:20000}).catch(async()=>console.log("TIMEOUT",E,await p.evaluate(()=>JSON.stringify([__craps.g.point,document.querySelector("#roll").disabled]))));await p.waitForTimeout(400);await p.screenshot({path:'a4.png'});
+console.log(E.slice(0,5));await b.close()})()
