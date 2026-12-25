@@ -1,4 +1,4 @@
-name: Build and deploy
+name: Publish site
 on:
   push:
     branches: [main]
@@ -15,27 +15,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Unpack the source zip if one was uploaded
+      - name: Unpack a site zip if one was uploaded
         run: |
           shopt -s nullglob
           zips=(*.zip)
           [ ${#zips[@]} -eq 0 ] && exit 0
           unzip -o -q "${zips[0]}"
           rm -- *.zip
-          echo '{"private":true,"type":"module","scripts":{"build":"bash build.sh","test":"node edge.test.mjs && node side.test.mjs && node sim.test.mjs"},"dependencies":{"cannon-es":"0.20.0","three":"0.170.0"},"devDependencies":{"esbuild":"0.24.0"}}' > package.json
-          printf 'node_modules/\nout.*.js\nsite/\nPimp Daddy Craps*\n' > .gitignore
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "Unpack game source"
+          git commit -m "Unpack site update"
           git push
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-      - run: npm install --no-audit --no-fund
-      - run: npm test
-      - run: npm run build
-      - run: mkdir site && cp "Pimp Daddy Craps.html" site/index.html
+      - run: mkdir site && cp index.html site/index.html
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site
