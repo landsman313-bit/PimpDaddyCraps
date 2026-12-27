@@ -1,6 +1,6 @@
 # Pimp Daddy Craps Simulator
 
-A free, play money 3D craps table that runs in the browser. It includes regular and crapless craps, a bubble craps machine, side bets, lessons with a practice coach, a definitions page, and a simulator that tests betting systems over thousands of sessions.
+A free, play money 3D craps table that runs in the browser. It includes regular and crapless craps, side bets, lessons with a practice coach, a definitions page, and a simulator that tests betting systems over thousands of sessions.
 
 ## Please note
 
