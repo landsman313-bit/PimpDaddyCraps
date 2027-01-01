@@ -1,6 +1,6 @@
 # Pimp Daddy Craps Simulator
 
-A free, play money craps and card game site that runs in the browser. The craps games are Bubble Craps, Card Craps and Table Craps. The card games are Double Your Luck Blackjack, Eric's Poker Palace (13 video poker games) and Three Card Hustle. It also includes regular and crapless craps, side bets, lessons with a practice coach, a definitions page, and a simulator that tests betting systems over thousands of sessions.
+A free, play money craps and card game site that runs in the browser. The craps games are Bubble Craps, Card Craps and Table Craps. The card games are Double Your Luck Blackjack, Eric's Poker Palace (13 video poker games), Riverboat Stud and Three Card Hustle. It also includes regular and crapless craps, side bets, lessons with a practice coach, a definitions page, and a simulator that tests betting systems over thousands of sessions.
 
 ## Please note
 
